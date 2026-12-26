@@ -142,6 +142,10 @@ function showLogin(message) {
     const { data: auxMember } = await sb.from('aux_committee')
       .select('user_id').eq('user_id', session.user.id).maybeSingle();
     document.getElementById('portal-switch').hidden = !auxMember;
+    if (auxMember && !location.hash && !new URLSearchParams(location.search).has('metropolitano')) {
+      location.replace('precursor-auxiliar/comite.html');
+      return;
+    }
     route();
   }
 

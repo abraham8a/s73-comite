@@ -179,6 +179,28 @@ function showDetail(item) {
   print.className = 'secondary no-print';
   print.onclick = () => window.print();
   detail.append(print);
+  if (member.rol === 'secretario') {
+    const eliminar = element('button', 'Eliminar solicitud');
+    eliminar.type = 'button';
+    eliminar.className = 'secondary no-print';
+    eliminar.onclick = async () => {
+      if (!window.confirm('¿Eliminar definitivamente la solicitud de ' + item.nombre +
+        ' y sus aprobaciones? Esta acción no se puede deshacer.')) return;
+      eliminar.disabled = true;
+      try {
+        const { data, error } = await db.from('aux_applications').delete()
+          .eq('id', item.id).select('id');
+        if (error || data?.length !== 1) throw new Error();
+        applications = applications.filter(application => application.id !== item.id);
+        if (activeId === item.id || !inbox.hidden) showList();
+        status.textContent = 'Solicitud eliminada.';
+      } catch {
+        eliminar.disabled = false;
+        status.textContent = 'No se pudo eliminar la solicitud.';
+      }
+    };
+    detail.append(eliminar);
+  }
   if (!item.aux_approvals.some(entry => entry.rol === member.rol)) {
     const approvalForm = document.createElement('form');
     approvalForm.className = 'no-print';
