@@ -1,0 +1,12 @@
+.aux-role-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
+.aux-role-chips .chip { white-space: normal; }
+.aux-list .aux-pending-text { color: #ad1010; }
+.aux-role-chips .aux-pending-text { background: #fff1f1; border-color: #efb5b5; }
+.aux-pending-row button { border-color: #ce5151; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .aux-has-pending { animation: aux-page-pulse 3s ease-in-out infinite; }
+  .aux-pending-row button { animation: aux-row-pulse .75s ease-in-out infinite; }
+}
+@keyframes aux-page-pulse { 50% { background-color: #fae9eb; } }
+@keyframes aux-row-pulse { 50% { background-color: #ffe4e4; border-color: #d00000; } }

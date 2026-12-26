@@ -47,16 +47,26 @@ function showList() {
   byId('print-application').hidden = true;
   inbox.hidden = false;
   const matches = filteredApplications();
+  document.body.classList.toggle('aux-has-pending', applications.some(item => item.aux_approvals.length < 3));
   byId('applications').replaceChildren(...matches.map(item => {
     const button = element('button', item.nombre);
     button.className = 'secondary';
     const complete = item.aux_approvals.length === 3;
     const estado = element('small', approvalStatus(item));
-    estado.className = complete ? 'status Completo' : 'status En-revision';
+    estado.className = complete ? 'status Completo' : 'status aux-pending-text';
     button.append(estado);
+    const firmas = element('span', '');
+    firmas.className = 'aux-role-chips';
+    for (const [rol, nombre] of Object.entries(roleNames)) {
+      const approved = item.aux_approvals.some(approval => approval.rol === rol);
+      const chip = element('span', nombre + (approved ? ' ✓ Aprobó' : ' · Pendiente'));
+      chip.className = approved ? 'chip ok' : 'chip aux-pending-text';
+      firmas.append(chip);
+    }
+    button.append(firmas);
     button.onclick = () => showDetail(item);
     const row = element('div', '');
-    row.className = 'toolbar aux-print-row';
+    row.className = complete ? 'toolbar aux-print-row' : 'toolbar aux-print-row aux-pending-row';
     row.append(button);
     if (complete) {
       const menu = element('select', '');
@@ -154,6 +164,7 @@ function renderPrintApplication(item) {
 }
 
 function showDetail(item) {
+  document.body.classList.remove('aux-has-pending');
   renderPrintApplication(item);
   activeId = item.id;
   inbox.hidden = true;
